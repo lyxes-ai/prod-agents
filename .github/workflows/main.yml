@@ -27,3 +27,21 @@ jobs:
         env:
           OPENAI_API_KEY: ${{secrets.OPENAI_API_KEY}}
         run: uv run pytest -v
+  build image:
+    runs-on:
+      - ubuntu-latest
+    environment: dev
+    steps:
+      - name: checkout the code
+        uses: actions/checkout@v7
+
+      - name: setup python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Set up Docker Buildx
+        run: docker/setup-buildx-action@v4
+
+      - name: build docker image
+        run: docker build -t prod-agents:latest .
