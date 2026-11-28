@@ -10,12 +10,11 @@ jobs:
     steps:
       - name: checkout the code
         uses: actions/checkout@v4
-        run: echo "hello lyxes"
 
       - name: setup python
         uses: actions/setup-python@v5
         with:
-        python-version: "3.13"
+          python-version: "3.13"
 
       - name: install uv
         run: curl -LsSf https://astral.sh/uv/install.sh | sh
