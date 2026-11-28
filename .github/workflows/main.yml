@@ -7,8 +7,6 @@ jobs:
   testing-ci-cd:
     runs-on:
       - ubuntu-latest
-  steps:
-    - name: say hello
-    run: echo "hello lyxes"
-  
-  
+    steps:
+      - name: say hello
+        run: echo "hello lyxes"
