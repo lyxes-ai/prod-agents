@@ -9,8 +9,6 @@ jobs:
       - ubuntu-latest
     steps:
       - name: setting up apikey
-        env:
-          OPENAI_API_KEY: ${{secrets.OPENAI_API_KEY}}
       - name: checkout the code
         uses: actions/checkout@v7
 
@@ -26,4 +24,6 @@ jobs:
         run: uv sync
 
       - name: run unittest
+        env:
+          OPENAI_API_KEY: ${{secrets.OPENAI_API_KEY}}
         run: uv run pytest -v
