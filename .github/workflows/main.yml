@@ -21,3 +21,6 @@ jobs:
 
       - name: install dependecies
         run: uv sync
+
+      - name: run unittest
+        run: pytest -v
