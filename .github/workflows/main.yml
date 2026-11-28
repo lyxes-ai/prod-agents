@@ -27,7 +27,7 @@ jobs:
         env:
           OPENAI_API_KEY: ${{secrets.OPENAI_API_KEY}}
         run: uv run pytest -v
-  build image:
+  build-docker-image:
     runs-on:
       - ubuntu-latest
     environment: dev
