@@ -9,7 +9,8 @@ jobs:
       - ubuntu-latest
     steps:
       - name: setting up apikey
-        env: OPENAI_API_KEY = ${{secrets.OPENAI_API_KEY}}
+        env:
+          OPENAI_API_KEY: ${{secrets.OPENAI_API_KEY}}
       - name: checkout the code
         uses: actions/checkout@v7
 
