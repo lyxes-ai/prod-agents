@@ -1,0 +1,19 @@
+name: CI/CD pipeline
+on:
+  push:
+    branches: 
+      - main
+jobs:
+  testing-ci-cd:
+    runs-on:
+      - ubuntu-latest
+  steps:
+    -name: say hello
+    run: echo "hello lyxes"
+          
+        
+
+
+
+  
+  
