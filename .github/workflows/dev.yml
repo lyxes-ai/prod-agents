@@ -13,8 +13,7 @@ jobs:
       contents: "read"
       id-token: "write"
     steps:
-
-      -name: checkout the repo
+      - name: checkout the repo
         uses: actions/checkout@v7
 
       - name: Authenticate to Google Cloud
