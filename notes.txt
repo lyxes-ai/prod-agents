@@ -40,3 +40,6 @@ PROJECT_NUMBER: The project number of the project that contains the workload ide
 POOL_ID: The ID of the workload identity pool.
 PROVIDER_ID: The ID of the workload identity pool provider.
 SERVICE_ACCOUNT_EMAIL: The email address of the service account, if you use service account impersonation. If you use direct resource access, omit service_account.
+
+workload_identity_provider: should be in variables
+service_account: 
