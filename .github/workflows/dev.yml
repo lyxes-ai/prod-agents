@@ -79,4 +79,5 @@ jobs:
         uses: google-github-actions/deploy-cloudrun@v3
         with:
           service: lyxes-agents
+          region: europe-west1
           image: docker.io/vijivenkadesh/lyxes-agents:0.1
