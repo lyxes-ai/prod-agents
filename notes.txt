@@ -1,0 +1,42 @@
+
+How SLOs, SLIs, and SLAs Fit Together
+
+• SLI (Service Level Indicator): The actual metric you measure—like request success rate, error rate, or p99 latency.
+• SLO (Service Level Objective): The target threshold or range for that SLI over a defined window (for example, 99.95% availability over 28 days).
+• SLA (Service Level Agreement): The external customer contract built around SLOs, usually with looser targets and consequences like refunds or service credits if missed.
+
+Steps to follow to deploy the app to could run
+
+1. Service account with below permissions
+Cloud Run Admin (roles/run.admin):
+Can create, update, and delete services.
+Can get and set IAM policies.
+
+Workload Identity Federation
+workload identity pools
+    A workload identity pool is an entity that lets you manage external identities.
+    Create workload identity pool
+        Mappings:
+            google.subject=assertion.sub
+        Conditions:
+            assertion.repository_owner=='ORGANIZATION'
+
+Edit your GitHub Actions YAML file and add the following:
+permissions:
+  id-token: write
+  contents: read
+
+- id: 'auth'
+  name: 'Authenticate to Google Cloud'
+  uses: 'google-github-actions/auth@v1'
+  with:
+    create_credentials_file: true
+    workload_identity_provider: 'projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/POOL_ID/providers/PROVIDER_ID'
+    service_account: 'SERVICE_ACCOUNT_EMAIL'
+
+Replace the following:
+
+PROJECT_NUMBER: The project number of the project that contains the workload identity pool.
+POOL_ID: The ID of the workload identity pool.
+PROVIDER_ID: The ID of the workload identity pool provider.
+SERVICE_ACCOUNT_EMAIL: The email address of the service account, if you use service account impersonation. If you use direct resource access, omit service_account.

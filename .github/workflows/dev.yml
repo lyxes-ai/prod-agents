@@ -1,0 +1,67 @@
+name: CI/CD pipeline dev
+on:
+  push:
+    branches:
+      - dev
+jobs:
+  testing-ci-cd:
+    runs-on:
+      - ubuntu-latest
+    environment: dev
+
+    permissions:
+      contents: "read"
+      id-token: "write"
+    steps:
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          create_credentials_file: true
+          workload_identity_provider: ${{secrets.GCP_WIF_PROVIDER}}
+          service_account: ${{secrets.GCP_SERVICE_ACCOUNT}}
+
+  #     - name: setup python
+  #       uses: actions/setup-python@v7
+  #       with:
+  #         python-version: "3.13"
+
+  #     - name: install uv
+  #       run: curl -LsSf https://astral.sh/uv/install.sh | sh
+
+  #     - name: install dependecies
+  #       run: uv sync
+
+  #     - name: run unittest
+  #       env:
+  #         OPENAI_API_KEY: ${{secrets.OPENAI_API_KEY}}
+  #       run: uv run pytest -v
+  # build-docker-image:
+  #   needs: testing-ci-cd
+  #   runs-on:
+  #     - ubuntu-latest
+  #   environment: dev
+  #   steps:
+  #     - name: docker login
+  #       uses: docker/login-action@v4
+  #       with:
+  #         username: ${{ vars.DOCKERHUB_USERNAME }}
+  #         password: ${{ secrets.DOCKERHUB_TOKEN }}
+  #     - name: checkout the code
+  #       uses: actions/checkout@v7
+
+  #     - name: setup python
+  #       uses: actions/setup-python@v7
+  #       with:
+  #         python-version: "3.13"
+
+  #     - name: Set up Docker Buildx
+  #       uses: docker/setup-buildx-action@v4
+
+  #     - name: build docker image
+  #       run: docker build -t prod-agents:latest .
+
+  #     - name: tag docker image
+  #       run: docker tag prod-agents:latest vijivenkadesh/lyxes-agents:0.1
+
+  #     - name: push docker image
+  #       run: docker push vijivenkadesh/lyxes-agents:0.1
