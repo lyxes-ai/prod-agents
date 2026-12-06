@@ -78,4 +78,5 @@ jobs:
       - name: deploy the image to cloud run
         uses: google-github-actions/deploy-cloudrun@v3
         with:
+          service: lyxes-agents
           image: docker.io/vijivenkadesh/lyxes-agents:0.1
