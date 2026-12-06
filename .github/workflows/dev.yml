@@ -9,10 +9,10 @@ jobs:
       - ubuntu-latest
     environment: dev
 
-    permissions:
-      contents: "read"
-      id-token: "write"
     steps:
+      - name: checkout the code
+        uses: actions/checkout@v7
+
       - name: setup python
         uses: actions/setup-python@v7
         with:
@@ -34,6 +34,10 @@ jobs:
     runs-on:
       - ubuntu-latest
     environment: dev
+
+    permissions:
+      contents: "read"
+      id-token: "write"
     steps:
       - name: docker login
         uses: docker/login-action@v4
