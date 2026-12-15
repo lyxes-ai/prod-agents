@@ -4,7 +4,7 @@ name: CI/CD pipeline dev
 on:
   push:
     branches:
-      - deploy-gke
+      - feature/deploy-gke
 jobs:
   testing-ci-cd:
     runs-on:
@@ -83,11 +83,11 @@ jobs:
         uses: google-github-actions/deploy-gke@v0
 
         with:
-        image: docker.io/vijivenkadesh/lyxes-agents:0.1
-        app_name: lyxes-agent
-        region: us-central1
-        cluster_name: lyxes-gke-cluster
-        project_id: project-9ae5fd40-32b9-4dfd-ba7
-        namespace: lyxes-dev
-        expose: 8000
-        k8s_manifests: configs
+          image: docker.io/vijivenkadesh/lyxes-agents:0.1
+          app_name: lyxes-agent
+          region: us-central1
+          cluster_name: lyxes-gke-cluster
+          project_id: project-9ae5fd40-32b9-4dfd-ba7
+          namespace: lyxes-dev
+          expose: 8000
+          k8s_manifests: configs
