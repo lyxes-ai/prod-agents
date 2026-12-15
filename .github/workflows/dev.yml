@@ -75,9 +75,24 @@ jobs:
           workload_identity_provider: ${{vars.GCP_WIF_PROVIDER}}
           service_account: ${{secrets.GCP_SERVICE_ACCOUNT}}
 
-      - name: deploy the image to cloud run
-        uses: google-github-actions/deploy-cloudrun@v3
+      # - name: deploy the image to cloud run
+      #   uses: google-github-actions/deploy-cloudrun@v3
+      #   with:
+      #     service: lyxes-agents
+      #     region: europe-west1
+      #     image: docker.io/vijivenkadesh/lyxes-agents:0.1
+
+      # Deploy the image to GKE cluster
+
+      - name: Deploy the image to GKE
+        uses: google-github-actions/deploy-gke@v0
+
         with:
-          service: lyxes-agents
-          region: europe-west1
           image: docker.io/vijivenkadesh/lyxes-agents:0.1
+          app_name: lyxes-agent
+          region: us-central1
+          cluster_name: lyxes-gke-cluster
+          project_id: project-9ae5fd40-32b9-4dfd-ba7
+          namespace: lyxes-dev
+          expose: 8000
+          k8s_manifests: configs
