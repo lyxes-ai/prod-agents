@@ -1,3 +1,5 @@
+# this workflow push the image to dockerhub and deploy the image to cloud run
+
 name: CI/CD pipeline dev
 on:
   push:
