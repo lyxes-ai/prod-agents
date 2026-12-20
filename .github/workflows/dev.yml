@@ -141,6 +141,8 @@ jobs:
 
       # 6. Commit and push changes
       - name: Commit GitOps changes
+        env:
+          GITOPS_TOKEN: ${{ secrets.GITOPS_TOKEN }}
         run: |
           cd gitops
 
