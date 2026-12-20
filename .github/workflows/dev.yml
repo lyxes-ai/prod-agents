@@ -142,12 +142,17 @@ jobs:
       # 6. Commit and push changes
       - name: Commit GitOps changes
         env:
-          GITOPS_TOKEN: ${{ secrets.GITOPS_TOKEN }}
+          GITOPS_TOKEN: ${{ secrets.GIT_OPS_PAT }}
         run: |
           cd gitops
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Authenticate against GitOps repository
+
+          git remote set-url origin \
+          https://x-access-token:${GITOPS_TOKEN}@github.com/${{vars.GIT_USER_NAME}}/${{vars.GIT_REPO}}.git
 
           git add .
 
