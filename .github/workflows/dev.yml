@@ -6,6 +6,10 @@ on:
 
 env:
   IMAGE_NAME: docker.io/vijivenkadesh/lyxes-agents
+
+permissions:
+  contents: "write"
+
 jobs:
   testing-ci-cd:
     runs-on:
