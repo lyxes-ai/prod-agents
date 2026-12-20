@@ -1,6 +1,0 @@
-error: {"error":"unauthorized_client","error_description":"The given credential is rejected by the attribute condition."}
-
-
-cause: : GitHub Actions OIDC tokens preserve the exact casing of the organization and repository name (repository, repository_owner, job_workflow_ref). CEL comparisons are case-sensitive, so an uppercase letter in your condition or token will fail. Match the exact casing or normalize case in your CEL expression.
-
-Solution: 
