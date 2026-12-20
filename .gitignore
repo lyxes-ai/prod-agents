@@ -12,6 +12,10 @@ wheels/
 
 .env
 
- notes.txt
+notes.txt
 
- gcpsetup.md
+gcpsetup.md
+
+argocd.txt
+
+errors.txt

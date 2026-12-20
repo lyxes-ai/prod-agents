@@ -3,6 +3,9 @@ on:
   push:
     branches:
       - dev
+
+env:
+  IMAGE_NAME: docker.io/vijivenkadesh/lyxes-agents
 jobs:
   testing-ci-cd:
     runs-on:
@@ -60,20 +63,20 @@ jobs:
         run: docker build -t prod-agents:latest .
 
       - name: tag docker image
-        run: docker tag prod-agents:latest vijivenkadesh/lyxes-agents:0.1
+        run: docker tag prod-agents:latest vijivenkadesh/lyxes-agents:${{ github.sha }}
 
       # - name: checkout the repo
       #   uses: actions/checkout@v7
 
       - name: push docker image
-        run: docker push vijivenkadesh/lyxes-agents:0.1
+        run: docker push vijivenkadesh/lyxes-agents:${{ github.sha }}
 
-      - name: Authenticate to Google Cloud
-        uses: google-github-actions/auth@v3
-        with:
-          create_credentials_file: true
-          workload_identity_provider: ${{vars.GCP_WIF_PROVIDER}}
-          service_account: ${{secrets.GCP_SERVICE_ACCOUNT}}
+      # - name: Authenticate to Google Cloud
+      #   uses: google-github-actions/auth@v3
+      #   with:
+      #     create_credentials_file: true
+      #     workload_identity_provider: ${{vars.GCP_WIF_PROVIDER}}
+      #     service_account: ${{secrets.GCP_SERVICE_ACCOUNT}}
 
       # - name: deploy the image to cloud run
       #   uses: google-github-actions/deploy-cloudrun@v3
@@ -84,15 +87,65 @@ jobs:
 
       # Deploy the image to GKE cluster
 
-      - name: Deploy the image to GKE
-        uses: google-github-actions/deploy-gke@v0
+      # - name: Deploy the image to GKE
+      #   uses: google-github-actions/deploy-gke@v0
 
+      #   with:
+      #     image: docker.io/vijivenkadesh/lyxes-agents:0.1
+      #     app_name: lyxes-agent
+      #     region: us-central1
+      #     cluster_name: lyxes-gke-cluster
+      #     project_id: project-9ae5fd40-32b9-4dfd-ba7
+      #     namespace: lyxes-dev
+      #     expose: 8000
+      #     k8s_manifests: configs
+
+  update-image-tag-k8n-manifest:
+    needs: build-docker-image
+    runs-on:
+      - ubuntu-latest
+    environment: dev
+
+    steps:
+      - name: install yq
+        run: |
+          sudo curl -L https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64 -o /usr/local/bin/yq
+          sudo chmod +x /usr/local/bin/yq
+          yq --version
+
+      - name: checkout gitops repo
+        uses: actions/checkout@v7
         with:
-          image: docker.io/vijivenkadesh/lyxes-agents:0.1
-          app_name: lyxes-agent
-          region: us-central1
-          cluster_name: lyxes-gke-cluster
-          project_id: project-9ae5fd40-32b9-4dfd-ba7
-          namespace: lyxes-dev
-          expose: 8000
-          k8s_manifests: configs
+          repository: ${{vars.GIT_USER_NAME}}/${{vars.GIT_REPO}}
+          ref: main
+          token: ${{secrets.GIT_OPS_PAT}}
+          path: gitops
+
+      # 5. Update image in GitOps deployment.yaml
+      - name: Update Kubernetes image
+        run: |
+          yq -i '
+            (.spec.template.spec.containers[]
+             | select(.name == "lyxes-agents")
+             | .image) = strenv(NEW_IMAGE)
+          ' gitops/dev/lyxes-agents.yaml
+        env:
+          NEW_IMAGE: ${{ env.IMAGE_NAME }}:${{ github.sha }}
+
+      # 6. Commit and push changes
+      - name: Commit GitOps changes
+        run: |
+          cd gitops
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add .
+
+          if git diff --cached --quiet; then
+            echo "No GitOps changes detected"
+            exit 0
+          fi
+
+          git commit -m "Deploy lyxes-agents:${GITHUB_SHA}"
+          git push origin main

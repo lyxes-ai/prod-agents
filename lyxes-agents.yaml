@@ -1,0 +1,102 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    autopilot.gke.io/resource-adjustment: '{"input":{"containers":[{"name":"lyxes-agents"}]},"output":{"containers":[{"limits":{"ephemeral-storage":"1Gi"},"requests":{"cpu":"500m","ephemeral-storage":"1Gi","memory":"2Gi"},"name":"lyxes-agents"}]},"computeClassAtAdmission":"Default","modified":true}'
+    autopilot.gke.io/warden-version: 37.9.0-gke.3
+    deployment.kubernetes.io/revision: "3"
+  creationTimestamp: "2026-12-15T02:06:09Z"
+  generation: 8
+  labels:
+    app.kubernetes.io/managed-by: gcp-cloud-build-deploy
+    app.kubernetes.io/name: lyxes-agent
+  name: lyxes-agents
+  namespace: lyxes-dev
+  resourceVersion: "1797390401490463001"
+  uid: 0b02fb32-4b7d-42ef-a0dc-505b7c953143
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: lyxes-agents
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: lyxes-agents
+        app.kubernetes.io/managed-by: gcp-cloud-build-deploy
+        app.kubernetes.io/name: lyxes-agent
+    spec:
+      containers:
+      - args:
+        - |
+          export OPENAI_API_KEY=$(cat /var/secrets/openai-api-key)
+          exec /app/.venv/bin/uvicorn app:app --host 0.0.0.0 --port 8000
+        command:
+        - /bin/sh
+        - -c
+        image: index.docker.io/vijivenkadesh/lyxes-agents@sha256:24b944783cdf284c38a65edad60d248a1e5b81a3150c1ababfcb24101f12896e
+        imagePullPolicy: IfNotPresent
+        name: lyxes-agents
+        resources:
+          limits:
+            ephemeral-storage: 1Gi
+          requests:
+            cpu: 500m
+            ephemeral-storage: 1Gi
+            memory: 2Gi
+        securityContext:
+          capabilities:
+            drop:
+            - NET_RAW
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: /var/secrets
+          name: secrets-store-inline
+          readOnly: true
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      terminationGracePeriodSeconds: 30
+      tolerations:
+      - effect: NoSchedule
+        key: kubernetes.io/arch
+        operator: Equal
+        value: amd64
+      volumes:
+      - csi:
+          driver: secrets-store-gke.csi.k8s.io
+          readOnly: true
+          volumeAttributes:
+            secretProviderClass: lyxes-agents-secret-provider
+        name: secrets-store-inline
+status:
+  availableReplicas: 1
+  conditions:
+  - lastTransitionTime: "2026-12-16T03:06:40Z"
+    lastUpdateTime: "2026-12-16T03:06:40Z"
+    message: Deployment has minimum availability.
+    reason: MinimumReplicasAvailable
+    status: "True"
+    type: Available
+  - lastTransitionTime: "2026-12-15T02:06:09Z"
+    lastUpdateTime: "2026-12-16T03:06:40Z"
+    message: ReplicaSet "lyxes-agents-67cbb67c98" has successfully progressed.
+    reason: NewReplicaSetAvailable
+    status: "True"
+    type: Progressing
+  observedGeneration: 8
+  readyReplicas: 1
+  replicas: 1
+  terminatingReplicas: 0
+  updatedReplicas: 1
